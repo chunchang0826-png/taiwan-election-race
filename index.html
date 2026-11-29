@@ -406,7 +406,7 @@ h1.title span{color:#fff;}
     </div>
     <p class="note">1P 用 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>（單人時方向鍵也可以）＋ <kbd>左Shift</kbd> 放道具；2P 用方向鍵 ＋ <kbd>Enter</kbd> 或 <kbd>右Shift</kbd>。<kbd>Esc</kbd> 暫停，<kbd>M</kbd> 開關聲音。有遊戲手把也可以直接插上用。
     <span class="mobile-note">這款遊戲需要實體鍵盤或手把，請用電腦開啟。</span></p>
-    <p class="ver">v4.0.1-P</p>
+    <p class="ver">v4.0.2-P</p>
   </div>
 </section>
 
@@ -4366,7 +4366,7 @@ function signCanvas(i){const cv=document.createElement('canvas');cv.width=256;cv
 let AC=null,master=null,sfxGain=null,musGain=null,muted=false;
 const VOL={m:.6,s:.8};try{const v=JSON.parse(localStorage.getItem('twr_vol')||'null');if(v&&typeof v.m==='number'&&typeof v.s==='number'){VOL.m=v.m;VOL.s=v.s;}}catch(e){}
 function saveVol(){try{localStorage.setItem('twr_vol',JSON.stringify(VOL));}catch(e){}}
-function audioInit(){if(AC){if(AC.state==='suspended')AC.resume();return;}try{AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=muted?0:1;master.connect(AC.destination);
+function audioInit(){if(AC){if(AC.state!=='running'){try{AC.resume();}catch(e){}}return;}try{try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}AC=new(window.AudioContext||window.webkitAudioContext)();try{const sb=AC.createBuffer(1,1,22050),sn=AC.createBufferSource();sn.buffer=sb;sn.connect(AC.destination);sn.start(0);}catch(e){}master=AC.createGain();master.gain.value=muted?0:1;master.connect(AC.destination);
   sfxGain=AC.createGain();sfxGain.gain.value=VOL.s*.5;sfxGain.connect(master);musGain=AC.createGain();musGain.gain.value=VOL.m*.55;musGain.connect(master);loadMusic();}catch(e){AC=null;}}
 function applyVol(){if(!AC)return;sfxGain.gain.value=VOL.s*.5;musGain.gain.value=VOL.m*.55;}
 function tone(f,d,type='square',v=.12,slide=0,delay=0){if(!AC||muted)return;const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();
@@ -4392,7 +4392,7 @@ function playMusic(k,force){if(k==='race')k=Math.random()<.5?'race1':'race2';con
   fg.gain.setValueAtTime(0,AC.currentTime);fg.gain.linearRampToValueAtTime(1,AC.currentTime+.6);src.connect(fg);fg.connect(musGain);if(race)src.start(0,MUS[k].e[0],MUS[k].e[1]-MUS[k].e[0]);else src.start(0,MUS[k].e[0]);
   musNode=src;musFade=fg;musNow=k;}
 function setMute(v){muted=v;if(master)master.gain.value=muted?0:1;$('#muteBtn').textContent='聲音：'+(muted?'關':'開');}
-window.__twrAudio=audioInit;addEventListener('pointerdown',()=>audioInit());addEventListener('keydown',()=>audioInit());
+window.__twrAudio=audioInit;addEventListener('pointerdown',()=>audioInit());['touchend','pointerup','click'].forEach(ev=>addEventListener(ev,()=>audioInit(),{capture:true,passive:true}));addEventListener('keydown',()=>audioInit());
 $('#muteBtn').addEventListener('click',()=>{audioInit();setMute(!muted);});
 
 /*
@@ -7501,7 +7501,7 @@ async function makePoster(){if(lastShare&&lastShare.kind==='live')return lvFinal
   list.forEach((x,i)=>{const y=y0+i*rh+rh/2,c=cands[x.ci];pxText(g,x.rk,100,y,30,RC[i],'left');
     drawFace(g,x.ci,54,205,y-27);const nm=c.name+(x.tag?`（${x.tag}）`:'');pxText(g,nm,280,y,fitPx(g,nm,470,32),'#ffffff','left');
     pxText(g,x.val,W-100,y,32,RC[i],'right');});
-  pxText(g,'全民掃街之 台灣選戰大車拚 v4.0.1-P　｜　Wuchunchang',W/2,H-56,26,'#cfc6ee');
+  pxText(g,'全民掃街之 台灣選戰大車拚 v4.0.2-P　｜　Wuchunchang',W/2,H-56,26,'#cfc6ee');
   pxText(g,'博君一笑，切莫當真',W/2,H-22,22,'#cfc6ee');
   return cv;}
 async function openShare(){if(!lastShare)return;const m=$('#shareModal');$('#shMsg').textContent='海報產生中…';$('#shareImg').removeAttribute('src');m.hidden=false;
@@ -7561,11 +7561,11 @@ addEventListener('keydown',e=>{if($('#scrCar').hidden||e.repeat)return;const c=e
   st.addEventListener('pointerup',e=>{if(sx===null)return;const dx=(window.ROT?e.clientY:e.clientX)-sx;sx=null;if(Math.abs(dx)>40)carStep(dx<0?1:-1);});}
 
 /* ================= 精彩攝影：路邊攝影機自動捕捉玩家爭奪畫面 ================= */
-const HLW=640,HLH=400,HLR=24,HLLAYER=5;let HL={spots:[],shots:[],ord:{}},hlRT=null,hlCam=null;
+const HLW=640,HLH=400,HLR=30,HLLAYER=5;let HL={spots:[],shots:[],ord:{}},hlRT=null,hlCam=null;
 function hlSpots(){const out=[];if(!N||!T||!T.length)return out;const K=Math.max(3,Math.round(20/DS)),ang=i=>Math.atan2(T[(i+N)%N].z,T[(i+N)%N].x);
   const cur=new Float32Array(N);for(let i=0;i<N;i++)cur[i]=Math.abs(wrapA(ang(i+K)-ang(i-K)));
   const sep=Math.max(K*3,Math.floor(N/9)),far=(a,b)=>{const d=Math.abs(a-b);return Math.min(d,N-d)>=sep;};
-  const pick=[];for(const i of [...Array(N).keys()].sort((a,b)=>cur[b]-cur[a])){if(pick.length>=7||cur[i]<.3)break;if(pick.every(j=>far(i,j)))pick.push(i);}
+  const pick=[];for(const i of [...Array(N).keys()].sort((a,b)=>cur[b]-cur[a])){if(pick.length>=8||cur[i]<.3)break;if(pick.every(j=>far(i,j)))pick.push(i);}
   const st=Math.round(N*.03);if(pick.every(j=>far(st,j)))pick.push(st);
   for(const i of pick){const turn=wrapA(ang(i+K)-ang(i-K)),t=T[i],s=S[i],px=-t.z,pz=t.x,sg=Math.sign(s.x*px+s.z*pz)||1;
     const sd=i===st?1:(turn>0?-1:1)*sg;const at=i===st?(i+Math.round(20/DS))%N:i;const q=P[at],sv=S[at];
@@ -7616,7 +7616,7 @@ function hlTick(){hlPoll(false);if(state!=='race'||!HL.spots.length)return;
     if(r.finished){if(!HL.fin[key]){HL.fin[key]=1;const at=(r.idx+Math.round(16/DS))%N,q=P[at],sv=S[at];
         const cap1=`${humans().length>1?(r.pi+1)+'P ':''}${cands[r.ci].name}　${TRACKS[trackId].name}終點`;
         hlShoot(new THREE.Vector3(q.x+sv.x*(W/2+5),4.2,q.z+sv.z*(W/2+5)),r,new THREE.Vector3(r.x,1.6,r.z),sh=>{if(sh.bb)HL.finShot[key]={...sh,r,score:-1,cap1,cap2:'衝過終點線！',sfx:'凍蒜！',fin:1};});}continue;}
-    if(raceTime<1.2)continue;const lap=Math.max(0,Math.floor(r.raw/N));
+    if(raceTime<1.2||r.fx.inv>0)continue;const lap=Math.max(0,Math.floor(r.raw/N));
     for(let k=0;k<HL.spots.length;k++){const s=HL.spots[k],d=(s.i-r.idx+N)%N;if(d<s.a0||d>s.a1)continue;const tag=k+'_'+lap+'_'+key;if(HL[tag])continue;
       const riv=racers.filter(o=>o!==r&&Math.hypot(o.x-r.x,o.z-r.z)<=HLR).sort((a,b)=>Math.hypot(a.x-r.x,a.z-r.z)-Math.hypot(b.x-r.x,b.z-r.z));if(!riv.length)continue;
       if(s.pos.distanceTo(new THREE.Vector3(r.x,0,r.z))>95)continue;
