@@ -406,7 +406,7 @@ h1.title span{color:#fff;}
     </div>
     <p class="note">1P 用 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>（單人時方向鍵也可以）＋ <kbd>左Shift</kbd> 放道具；2P 用方向鍵 ＋ <kbd>Enter</kbd> 或 <kbd>右Shift</kbd>。<kbd>Esc</kbd> 暫停，<kbd>M</kbd> 開關聲音。有遊戲手把也可以直接插上用。
     <span class="mobile-note">這款遊戲需要實體鍵盤或手把，請用電腦開啟。</span></p>
-    <p class="ver">v4.0.2-P</p>
+    <p class="ver">v4.0.3-P</p>
   </div>
 </section>
 
@@ -6844,7 +6844,7 @@ function vehFx(r,dt){if(!(dt>0))return;const d=vDims(r.veh.k),L=d[0]*VSCALE,Wd=d
   const acc=(spd-(r._psp===undefined?spd:r._psp))/dt;r._psp=spd;updTail(r,dt,acc);
   let w=wrapA(r.h-(r._ph===undefined?r.h:r._ph))/dt;r._ph=r.h;if(r.fx.spin>0)w=0;
   /* 廢氣 */
-  const sm=SMOKE[r.veh.k]||SMOKE.pickup,rate=4+as*.32+(acc>3&&spd>-1?18:0);r._ex=(r._ex||0)+rate*dt;
+  const sm=SMOKE[r.veh.k]||SMOKE.pickup,rate=(4+as*.32+(acc>3&&spd>-1?18:0))*(window.FXQ||1);r._ex=(r._ex||0)+rate*dt;
   const ex=r.x-fx*L*.5,ez=r.z-fz*L*.5,ey=Math.min(1.1,d[2]*VSCALE*.18);
   while(r._ex>=1){r._ex--;const c=sm[0]+rand(-.05,.05),bk=2+as*.12;
     fxEmit(0,ex+sx*Wd*.22+rand(-.2,.2),ey,ez+sz*Wd*.22+rand(-.2,.2),-fx*bk+rand(-.6,.6),rand(.9,1.8),-fz*bk+rand(-.6,.6),rand(.7,1.05),.6*sm[2],2.6*sm[2],c,c,c*1.02,sm[1]*(acc>3?1.25:1),0);}
@@ -7442,7 +7442,7 @@ function resize(){renderer.setSize(innerWidth,innerHeight,false);}
 addEventListener('resize',resize);resize();
 function viewRect(k,n,w,h){if(n===1)return [0,0,w,h];if(split==='lr'){const vw=Math.floor(w/2);return [k*vw,0,vw,h];}const vh=Math.floor(h/2);return [0,k===0?h-vh:0,w,vh];}
 let last=performance.now();
-function frame(now){requestAnimationFrame(frame);if(!$('#scrLive').hidden){last=now;return;}let dt=Math.min(.05,(now-last)/1000);last=now;if(paused)dt=0;
+function frame(now){requestAnimationFrame(frame);if(!$('#scrLive').hidden){last=now;return;}let dt=Math.min(.1,(now-last)/1000);last=now;if(paused)dt=0;
   const w=innerWidth,h=innerHeight;
   flags.forEach(f=>{f.m.rotation.y=Math.sin(now/1000*3+f.ph)*.35+f.ph;});animFns.forEach(fn=>fn(now/1000));ENV.update(dt,now/1000);
   if(state==='menu'){raceTime+=dt;computeOrder();racers.forEach(r=>{const c=aiThink(r);stepRacer(r,dt,c);});collide();racers.forEach(r=>{r.item=null;updVisual(r,dt);});stepPickups(dt);updParts(dt);
@@ -7453,23 +7453,23 @@ function frame(now){requestAnimationFrame(frame);if(!$('#scrLive').hidden){last=
   if(state==='countdown'){cdT-=dt;const n=Math.ceil(cdT-.5);const cd=$('#countdown');
     if(n!==lastCd){lastCd=n;if(n>0){cd.textContent=n;cd.className='';SFX.beep();}else{cd.textContent='開跑！';cd.className='go';SFX.go();}}
     if(cdT<=.5){state='race';racers.forEach(r=>{r.fx.inv=INVT[r.campKey]||10;});setTimeout(()=>{cd.hidden=true;},700);}}
-  else if(state==='race'||state==='done'){raceTime+=dt;computeOrder();
+  else if(state==='race'||state==='done'){const _n=Math.max(1,Math.ceil(dt*60-.01)),_h=dt/_n;for(let _ss=0;_ss<_n;_ss++){const dt=_h;raceTime+=dt;computeOrder();
     for(const r of racers){let c;
       if(r.finished){c=autoSteer(r,0);c.thr=.6;}
-      else if(r.human){c=input(r.pi);if(c.it){if(r.fx.spit>0&&r.spitAmmo>0)fireSpit(r);else if(r.item&&r.roll<=0)useItem(r);}}
+      else if(r.human){c=input(r.pi);if(c.it&&_ss===0){if(r.fx.spit>0&&r.spitAmmo>0)fireSpit(r);else if(r.item&&r.roll<=0)useItem(r);}}
       else{c=aiThink(r);if(r.fx.spit>0&&r.spitAmmo>0&&raceTime>(r.ai.nextSpit||0)){fireSpit(r);r.ai.nextSpit=raceTime+rand(.25,.5);}if(c.it)useItem(r);}
       stepRacer(r,dt,c);
       const lp=Math.floor(r.raw/N);if(lp>r.st.laps&&lp>=1){const lt=raceTime-r.st.t0;r.st.t0=raceTime;r.st.laps=lp;if(!r.st.best||lt<r.st.best)r.st.best=lt;}r.st.maxV=Math.max(r.st.maxV,r.votes);
       if(!isPrac()&&!r.finished&&r.raw>=LAPS*N){r.finished=true;r.ftime=raceTime;if(r.human){toast(r,racers.filter(o=>o.finished).length===1?'凍蒜！當選！':'完成選戰！',3);SFX.finish();}}
       else if(r.human&&!r.finished){const lap=Math.floor(r.raw/N);if(r.lastLap!==undefined&&lap>r.lastLap&&lap>0&&(isPrac()||lap<LAPS))toast(r,!isPrac()&&lap===LAPS-1?'最後一圈！':`第 ${lap+1} 圈`,1.4);r.lastLap=lap;}}
     collide();auras(dt);stepProjs(dt);stepPickups(dt);ENV.tick(dt);
-    if(state==='race'&&humans().every(r=>r.finished))finishRace();}
+    if(state==='race'&&humans().every(r=>r.finished))finishRace();}}
   racers.forEach(r=>updVisual(r,dt));updParts(dt);
   const hs=humans();renderer.setScissorTest(true);
   hs.forEach((r,k)=>{const [vx,vy,vw,vh]=viewRect(k,hs.length,w,h);updCam(r,dt||.016,vw/vh);
     const bv=r.bubble.visible;fadeSigns(r.cam);r.bubble.visible=false;
     renderer.setViewport(vx,vy,vw,vh);renderer.setScissor(vx,vy,vw,vh);fxMat.uniforms.uVH.value=vh*renderer.getPixelRatio();ENV.pre(r.cam,r);renderer.render(scene,r.cam);r.sign.visible=true;r.bubble.visible=bv;});
-  hlTick();updHud(dt);updMap();pressed.clear();}
+  hlTick();autoQ(dt);updHud(dt);updMap();pressed.clear();}
 
 
 /* ================= 勝選海報與分享 ================= */
@@ -7501,7 +7501,7 @@ async function makePoster(){if(lastShare&&lastShare.kind==='live')return lvFinal
   list.forEach((x,i)=>{const y=y0+i*rh+rh/2,c=cands[x.ci];pxText(g,x.rk,100,y,30,RC[i],'left');
     drawFace(g,x.ci,54,205,y-27);const nm=c.name+(x.tag?`（${x.tag}）`:'');pxText(g,nm,280,y,fitPx(g,nm,470,32),'#ffffff','left');
     pxText(g,x.val,W-100,y,32,RC[i],'right');});
-  pxText(g,'全民掃街之 台灣選戰大車拚 v4.0.2-P　｜　Wuchunchang',W/2,H-56,26,'#cfc6ee');
+  pxText(g,'全民掃街之 台灣選戰大車拚 v4.0.3-P　｜　Wuchunchang',W/2,H-56,26,'#cfc6ee');
   pxText(g,'博君一笑，切莫當真',W/2,H-22,22,'#cfc6ee');
   return cv;}
 async function openShare(){if(!lastShare)return;const m=$('#shareModal');$('#shMsg').textContent='海報產生中…';$('#shareImg').removeAttribute('src');m.hidden=false;
@@ -7647,6 +7647,15 @@ function hlPhoto(sh){if(!sh.full.getContext)sh.full=hlPix(sh.full);const src=sh.
 function hlSticker(solo){const t=document.createElement('canvas');t.width=HLW;t.height=HLH;const a=t.getContext('2d');a.drawImage(solo,0,0);a.globalCompositeOperation='source-in';a.fillStyle='#ffffff';a.fillRect(0,0,HLW,HLH);
   const o=document.createElement('canvas');o.width=HLW;o.height=HLH;const g=o.getContext('2d');g.save();g.shadowColor='rgba(0,0,0,.55)';g.shadowBlur=14;g.shadowOffsetY=8;
   for(const [dx,dy] of [[-4,0],[4,0],[0,-4],[0,4],[-3,-3],[3,-3],[-3,3],[3,3]])g.drawImage(t,dx,dy);g.restore();g.drawImage(solo,0,0);return o;}
+
+/* 自動畫質：比賽中每 2 秒量一次平均每格耗時，太慢就逐級降低解析度（最後一級再減半煙塵），只降不升，避免忽好忽壞 */
+const AQ={lv:0,t:0,n:0,wait:0,prev:0,lock:false,base:Math.min(window.devicePixelRatio||1,1.5),K:[1,.85,.72,.6]};window.FXQ=1;
+function aqSet(lv){AQ.lv=lv;renderer.setPixelRatio(AQ.base*AQ.K[lv]);window.FXQ=lv>=AQ.K.length-1?.5:1;AQ.wait=1;}
+function autoQ(dt){if(AQ.lock||state!=='race'||paused||!(dt>0)||raceTime<3)return;if(AQ.wait>0){AQ.wait-=dt;return;}
+  AQ.t+=dt;AQ.n++;if(AQ.t<2)return;const avg=AQ.t/AQ.n;AQ.t=0;AQ.n=0;
+  /* 降了一級卻沒變快（例如手機省電模式鎖 30 格），就退回上一級並停止調整 */
+  if(AQ.lv>0&&AQ.prev&&avg>AQ.prev*.92){aqSet(AQ.lv-1);AQ.lock=true;return;}
+  if(avg>.021&&AQ.lv<AQ.K.length-1){AQ.prev=avg;aqSet(AQ.lv+1);}else AQ.prev=0;}
 
 /* ================= 開票之夜直播（成績＋精彩回顧） ================= */
 const LV={W:1600,H:900,anim:0};
