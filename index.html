@@ -406,7 +406,7 @@ h1.title span{color:#fff;}
     </div>
     <p class="note">1P 用 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>（單人時方向鍵也可以）＋ <kbd>左Shift</kbd> 放道具；2P 用方向鍵 ＋ <kbd>Enter</kbd> 或 <kbd>右Shift</kbd>。<kbd>Esc</kbd> 暫停，<kbd>M</kbd> 開關聲音。有遊戲手把也可以直接插上用。
     <span class="mobile-note">這款遊戲需要實體鍵盤或手把，請用電腦開啟。</span></p>
-    <p class="ver">v4.0.3-P</p>
+    <p class="ver">v4.0.4-P</p>
   </div>
 </section>
 
@@ -7501,7 +7501,7 @@ async function makePoster(){if(lastShare&&lastShare.kind==='live')return lvFinal
   list.forEach((x,i)=>{const y=y0+i*rh+rh/2,c=cands[x.ci];pxText(g,x.rk,100,y,30,RC[i],'left');
     drawFace(g,x.ci,54,205,y-27);const nm=c.name+(x.tag?`（${x.tag}）`:'');pxText(g,nm,280,y,fitPx(g,nm,470,32),'#ffffff','left');
     pxText(g,x.val,W-100,y,32,RC[i],'right');});
-  pxText(g,'全民掃街之 台灣選戰大車拚 v4.0.3-P　｜　Wuchunchang',W/2,H-56,26,'#cfc6ee');
+  pxText(g,'全民掃街之 台灣選戰大車拚 v4.0.4-P　｜　Wuchunchang',W/2,H-56,26,'#cfc6ee');
   pxText(g,'博君一笑，切莫當真',W/2,H-22,22,'#cfc6ee');
   return cv;}
 async function openShare(){if(!lastShare)return;const m=$('#shareModal');$('#shMsg').textContent='海報產生中…';$('#shareImg').removeAttribute('src');m.hidden=false;
@@ -7800,7 +7800,7 @@ addEventListener('keydown',e=>{if($('#scrLive').hidden||!LV.S||e.repeat)return;i
 const IS_TOUCH=(('ontouchstart' in window)||navigator.maxTouchPoints>0)&&matchMedia('(pointer:coarse)').matches;
 window.SPEED_K=IS_TOUCH?.90:1;
 const tPt=e=>window.ROT?{x:e.clientY,y:window.__RW()-e.clientX}:{x:e.clientX,y:e.clientY};
-if(IS_TOUCH){document.body.classList.add('touch');{const st=document.createElement('style');st.id='touchRot';st.textContent='html.rot,html.rot body{overflow:hidden;}\nhtml.rot body{position:fixed!important;top:0;left:0;width:var(--rh)!important;height:var(--rw)!important;transform-origin:0 0;transform:translate(var(--rw),0) rotate(90deg);}\nhtml.rot .liveWrap{width:min(96%,calc((var(--rw) - 84px)*1.7778));}\nhtml.shortL #scrTitle .sub,html.shortL #scrTitle .press,html.shortL #titleCands{display:none!important;}\nhtml.shortL #scrTitle .title{font-size:42px!important;}\nhtml.shortL #map{display:none!important;}\nhtml.shortL #scrCar .board{padding:8px 14px!important;}\nhtml.shortL #scrCar .eyebrow,html.shortL #scrCar .title,html.shortL .carHint,html.shortL .carStage .cd{display:none!important;}\nhtml.shortL #scrCar #carSub{margin:0 0 4px;font-size:13px;}\nhtml.shortL .carArr{height:70px;}\nhtml.shortL .carStage{display:grid;grid-template-columns:52% 1fr;column-gap:14px;align-items:center;padding:6px 10px;}\nhtml.shortL .carStage>*:not(#carCv):not(.carNo){grid-column:2;}\nhtml.shortL #carCv{grid-row:1/span 4;height:calc(var(--short,390px)*.58)!important;}\nhtml.shortL .carStage .cn{font-size:18px;margin-top:0;}\nhtml.shortL .carStage .cs div{font-size:12px;margin-top:2px;}\nhtml.shortL #scrCar .row{margin-top:6px!important;}\nhtml.shortL .screen{padding-block:10px;}html.shortL #shareModal .board{padding:12px 16px;}html.shortL #shareModal .eyebrow{margin:0 0 6px;}html.shortL #shareImg{display:block;width:auto;max-width:100%;max-height:calc(var(--short) - 150px);margin:0 auto 8px;}html.shortL #shareModal .row{margin-top:6px;}html.shortL #shMsg{margin:6px 0 0;font-size:13px;}body.touch .pv .loc{top:100px;font-size:13px;padding:2px 9px;border-width:1px;}body.touch .pv .item small{font-size:12px;}';document.head.appendChild(st);}$('#btn2p').hidden=true;
+if(IS_TOUCH){document.body.classList.add('touch');{const st=document.createElement('style');st.id='touchRot';st.textContent='html.rot,html.rot body{overflow:hidden;}\nhtml.rot body{position:fixed!important;top:0;left:0;width:var(--rh)!important;height:var(--rw)!important;transform-origin:0 0;transform:translate(var(--rw),0) rotate(90deg);}\nhtml.rot .liveWrap{width:min(96%,calc((var(--rw) - 84px)*1.7778));}\nhtml.shortL #scrTitle .sub,html.shortL #scrTitle .press,html.shortL #titleCands{display:none!important;}\nhtml.shortL #scrTitle .title{font-size:42px!important;}\nhtml.shortL #map{display:none!important;}\nhtml.shortL #scrCar .board{padding:8px 14px!important;}\nhtml.shortL #scrCar .eyebrow,html.shortL #scrCar .title,html.shortL .carHint,html.shortL .carStage .cd{display:none!important;}\nhtml.shortL #scrCar #carSub{margin:0 0 4px;font-size:13px;}\nhtml.shortL .carArr{height:70px;}\nhtml.shortL .carStage{display:grid;grid-template-columns:52% 1fr;column-gap:14px;align-items:center;padding:6px 10px;}\nhtml.shortL .carStage>*:not(#carCv):not(.carNo){grid-column:2;}\nhtml.shortL #carCv{grid-row:1/span 4;height:calc(var(--short,390px)*.58)!important;}\nhtml.shortL .carStage .cn{font-size:18px;margin-top:0;}\nhtml.shortL .carStage .cs div{font-size:12px;margin-top:2px;}\nhtml.shortL #scrCar .row{margin-top:6px!important;}\nhtml.shortL .screen{padding-block:10px;}body.touch .setupAct{position:fixed;top:12px;right:150px;margin:0 !important;z-index:5;gap:8px;justify-content:flex-end !important;flex-wrap:nowrap;}body.touch .setupAct .btn{padding:6px 14px;font-size:15px;min-height:0;white-space:nowrap;}html.shortL #shareModal .board{padding:12px 16px;}html.shortL #shareModal .eyebrow{margin:0 0 6px;}html.shortL #shareImg{display:block;width:auto;max-width:100%;max-height:calc(var(--short) - 150px);margin:0 auto 8px;}html.shortL #shareModal .row{margin-top:6px;}html.shortL #shMsg{margin:6px 0 0;font-size:13px;}body.touch .pv .loc{top:100px;font-size:13px;padding:2px 9px;border-width:1px;}body.touch .pv .item small{font-size:12px;}';document.head.appendChild(st);}$('#btn2p').hidden=true;
   /* 一律橫式：先試系統鎖定方向；鎖不住（iPhone、App 內瀏覽器）就把整個畫面轉 90 度 */
   (function(){const g=n=>Object.getOwnPropertyDescriptor(window,n)||Object.getOwnPropertyDescriptor(Window.prototype,n),dW=g('innerWidth'),dH=g('innerHeight');
     if(!dW||!dW.get||!dH||!dH.get)return;const RW=()=>dW.get.call(window),RH=()=>dH.get.call(window);window.__RW=RW;window.ROT=false;
@@ -7845,7 +7845,10 @@ if(IS_TOUCH){document.body.classList.add('touch');{const st=document.createEleme
     const off=e=>{e.preventDefault();held.delete(e.pointerId);keys.delete(code);b.classList.remove('on');};
     b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('contextmenu',e=>e.preventDefault());});
   $('#tPause').addEventListener('click',e=>{e.preventDefault();togglePause();});
-  setInterval(()=>{const show=(state==='race'||state==='countdown')&&!paused;if(pad.hidden===show){pad.hidden=!show;if(show)requestAnimationFrame(home);}
+  {const rw=document.getElementById('btnReroll');if(rw&&rw.parentElement)rw.parentElement.classList.add('setupAct');}
+  const placeAct=()=>{const sa=document.querySelector('.setupAct'),mb=document.getElementById('muteBtn');if(!sa||!mb||document.getElementById('scrSetup').hidden)return;
+    const r=Math.round(document.body.clientWidth-mb.offsetLeft+8);if(sa.style.right!==r+'px')sa.style.right=r+'px';const t=mb.offsetTop+'px';if(sa.style.top!==t)sa.style.top=t;};
+  setInterval(()=>{placeAct();const show=(state==='race'||state==='countdown')&&!paused;if(pad.hidden===show){pad.hidden=!show;if(show)requestAnimationFrame(home);}
     if(!show){if(TJ.on){TJ.on=false;TJ.id=null;}if(held.size){held.clear();keys.delete('KeyQ');pad.querySelectorAll('.on').forEach(b=>b.classList.remove('on'));}}},150);
   const hint=document.querySelector('.carHint');if(hint)hint.textContent='點左右箭頭或左右滑動切換座車';
   const kt=document.querySelector('#scrHelp table.k');if(kt){const p=document.createElement('p');p.className='note';
